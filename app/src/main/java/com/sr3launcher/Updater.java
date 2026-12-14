@@ -9,7 +9,7 @@ import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 
-/** Проверка и скачивание обновлений из GitHub Releases репозитория лаунчера. */
+/** Checks and downloads updates from the launcher's GitHub Releases repository. */
 final class Updater {
     private Updater() { }
 
@@ -23,13 +23,13 @@ final class Updater {
 
     interface Progress { void onProgress(int percent); }
 
-    /** Последний релиз репозитория, либо бросает исключение с понятным сообщением. */
+    /** Latest release in the repository, or throws an exception with a clear message. */
     static Release latest(String repo) throws Exception {
         HttpURLConnection c = open("https://api.github.com/repos/Tsifrokayf/" + repo + "/releases/latest");
         c.setRequestProperty("Accept", "application/vnd.github+json");
         int code = c.getResponseCode();
-        if (code == 404) throw new Exception("релизов пока нет");
-        if (code != 200) throw new Exception("GitHub ответил кодом " + code);
+        if (code == 404) throw new Exception("no releases yet");
+        if (code != 200) throw new Exception("GitHub returned code " + code);
         String body = new String(readAll(c.getInputStream()), "UTF-8");
         JSONObject o = new JSONObject(body);
         Release r = new Release();
@@ -51,7 +51,7 @@ final class Updater {
         return r;
     }
 
-    /** true, если версия tag новее текущей current (сравнение по числам через точку). */
+    /** true if tag is newer than current (dot-separated numeric comparison). */
     static boolean newer(String tag, String current) {
         int[] a = nums(tag), b = nums(current);
         for (int i = 0; i < Math.max(a.length, b.length); i++) {
@@ -70,13 +70,13 @@ final class Updater {
         return r;
     }
 
-    /** Скачивает APK в dir, возвращает файл. */
+    /** Downloads APK into dir and returns the file. */
     static File download(String url, File dir, Progress cb) throws Exception {
         dir.mkdirs();
         File out = new File(dir, "update.apk");
         HttpURLConnection c = open(url);
         int code = c.getResponseCode();
-        if (code != 200) throw new Exception("загрузка не удалась, код " + code);
+        if (code != 200) throw new Exception("download failed, code " + code);
         long total = c.getContentLengthLong();
         InputStream in = c.getInputStream();
         FileOutputStream fo = new FileOutputStream(out);
@@ -96,7 +96,7 @@ final class Updater {
             fo.close();
             in.close();
         }
-        if (out.length() < 50000) throw new Exception("скачанный файл слишком мал");
+        if (out.length() < 50000) throw new Exception("downloaded file is too small");
         return out;
     }
 

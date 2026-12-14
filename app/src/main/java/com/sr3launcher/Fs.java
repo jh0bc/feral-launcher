@@ -9,13 +9,13 @@ import java.lang.reflect.Method;
 
 import rikka.shizuku.Shizuku;
 
-/** Доступ к папке игры (Android/data) через Shizuku: чтение, запись и команды оболочки. */
+/** Access to the game folder (Android/data) via Shizuku or root: reading, writing, and shell commands. */
 final class Fs {
     private static final int REQ = 4711;
     private static Runnable onReady;
-    private static String problem = "Запускаю доступ к файлам игры…";
+    private static String problem = "Initializing access to game files…";
     private static boolean listening;
-    /** 0 - ещё не проверяли, 1 - root выдан, -1 - root недоступен или отклонён. */
+    /** 0 - not checked yet, 1 - root granted, -1 - root unavailable or denied. */
     private static volatile int root = 0;
     private static volatile boolean rootChecking;
 
@@ -41,17 +41,17 @@ final class Fs {
             }
             check();
         } catch (Throwable t) {
-            problem = "Shizuku недоступен: " + t.getMessage();
+            problem = "Shizuku unavailable: " + t.getMessage();
         }
         if (!shizukuReady() && root == 0) tryRoot();
     }
 
-    /** Есть ли root-доступ (su), уже выданный лаунчеру. */
+    /** Whether root access (su) has already been granted to the launcher. */
     static boolean rootOk() { return root == 1; }
 
     static boolean rootChecking() { return rootChecking; }
 
-    /** Повторная проверка root (например, после того как выдали доступ в Magisk/KernelSU). */
+    /** Re-check root (for example, after granting access in Magisk/KernelSU). */
     static void retryRoot() { if (root != 1) { root = 0; tryRoot(); } }
 
     private static void tryRoot() {
@@ -84,31 +84,31 @@ final class Fs {
         } catch (Throwable ignored) { }
     }
 
-    /** Проверяет Shizuku и при необходимости запрашивает доступ. */
+    /** Checks Shizuku and requests permission if needed. */
     private static void check() {
         if (!Shizuku.pingBinder()) {
-            problem = "Shizuku не запущен. Откройте Shizuku, запустите его и вернитесь в лаунчер.";
+            problem = "Shizuku is not running. Open Shizuku, start it, and return to the launcher.";
             return;
         }
         if (Shizuku.isPreV11()) {
-            problem = "Версия Shizuku слишком старая.";
+            problem = "Shizuku version is too old.";
             return;
         }
         if (Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
-            problem = "Разрешите лаунчеру доступ в окне Shizuku (оно появилось сейчас).";
+            problem = "Allow launcher access in the Shizuku dialog (it just appeared).";
             if (!Shizuku.shouldShowRequestPermissionRationale()) Shizuku.requestPermission(REQ);
-            else problem = "Доступ отклонён. Включите его для лаунчера в приложении Shizuku.";
+            else problem = "Access denied. Enable it for the launcher in the Shizuku app.";
             return;
         }
         problem = "";
     }
 
-    /** Запущен ли сервис Shizuku. */
+    /** Whether the Shizuku service is running. */
     static boolean running() {
         try { return Shizuku.pingBinder(); } catch (Throwable t) { return false; }
     }
 
-    /** Показывает окно запроса доступа Shizuku, если сервис запущен, а доступа ещё нет. */
+    /** Shows the Shizuku permission prompt if the service is running and access isn't granted yet. */
     static void requestAccess() {
         try {
             if (Shizuku.pingBinder() && Shizuku.checkSelfPermission() != PackageManager.PERMISSION_GRANTED) {
@@ -130,7 +130,7 @@ final class Fs {
     static String problem() {
         try { if (!ready()) check(); } catch (Throwable ignored) { }
         if (root == 1) return "";
-        return problem.length() == 0 ? "Нет доступа к файлам игры." : problem;
+        return problem.length() == 0 ? "No access to game files." : problem;
     }
 
     private static Process spawn(String[] cmd) throws Exception {
@@ -152,7 +152,7 @@ final class Fs {
 
     private static String q(String s) { return "'" + s.replace("'", "'\\''") + "'"; }
 
-    /** Выполняет команду, возвращает код выхода (или -1). */
+    /** Executes a command and returns exit code (or -1). */
     static int sh(String cmd) {
         if (!ready()) return -1;
         try {
@@ -165,7 +165,7 @@ final class Fs {
         }
     }
 
-    /** Выполняет команду от root (su) и возвращает вывод (stdout и stderr) или null. Нужен root. */
+    /** Executes a command as root (su) and returns stdout+stderr or null. Requires root. */
     static String suOut(String cmd) {
         if (root != 1) return null;
         try {
@@ -179,7 +179,7 @@ final class Fs {
         }
     }
 
-    /** Запускает скрипт от root в фоне, он живёт дольше лаунчера. */
+    /** Runs a root script in the background so it outlives the launcher. */
     static void suDetached(String script) {
         if (root != 1) return;
         try {
@@ -204,7 +204,7 @@ final class Fs {
         }
     }
 
-    /** Пишет поверх существующего файла (владелец и права сохраняются, игра сможет читать). */
+    /** Overwrites an existing file in place (preserves owner and permissions so the game can read it). */
     static boolean write(String path, byte[] data) {
         if (!ready()) return false;
         try {

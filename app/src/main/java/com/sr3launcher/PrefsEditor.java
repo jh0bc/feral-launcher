@@ -4,7 +4,7 @@ import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-/** Точечная правка XML-файла настроек Feral без пересборки документа (форматирование не трогаем). */
+/** Targeted edits to Feral XML preferences files without rebuilding the document (formatting preserved). */
 final class PrefsEditor {
     private PrefsEditor() {}
 
@@ -16,13 +16,13 @@ final class PrefsEditor {
         return Pattern.compile("<value name=\"" + Pattern.quote(name) + "\" type=\"([a-z]+)\">([^<]*)</value>");
     }
 
-    /** Первое значение с таким именем в файле или null. */
+    /** First value with this name in the file, or null. */
     static String getGlobal(String xml, String name) {
         Matcher m = valuePattern(name).matcher(xml);
         return m.find() ? m.group(2) : null;
     }
 
-    /** Меняет первое значение с таким именем. Если его нет, файл остаётся прежним. */
+    /** Replaces the first value with this name. If missing, the file is unchanged. */
     static String setGlobal(String xml, String name, String val) {
         Matcher m = valuePattern(name).matcher(xml);
         if (!m.find()) return xml;
@@ -30,7 +30,7 @@ final class PrefsEditor {
         return xml.substring(0, m.start()) + repl + xml.substring(m.end());
     }
 
-    /** Индекс закрывающего </key> для ключа, открытого в позиции openIdx, учитывая вложенность. */
+    /** Index of the closing </key> for the key opened at openIdx, accounting for nesting. */
     private static int matchingEnd(String xml, int openIdx) {
         int depth = 0;
         int i = openIdx;
@@ -49,7 +49,7 @@ final class PrefsEditor {
         }
     }
 
-    /** Находит ключ по пути {"IndirectX","Direct3D","Config"}; возвращает {начало содержимого, индекс </key>} или null. */
+    /** Finds a key by path {"IndirectX","Direct3D","Config"}; returns {content start, closing </key> index} or null. */
     static int[] findKey(String xml, String... path) {
         int from = 0;
         int end = xml.length();
@@ -75,7 +75,7 @@ final class PrefsEditor {
         return m.find() ? m.group(2) : null;
     }
 
-    /** Меняет или добавляет значение в плоском ключе (в ключе не должно быть вложенных ключей с тем же именем). */
+    /** Updates or adds a value inside a flat key (must not contain nested keys with the same value name). */
     static String setInKey(String xml, String name, String type, String val, String... path) {
         int[] r = findKey(xml, path);
         if (r == null) return xml;

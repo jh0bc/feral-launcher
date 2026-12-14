@@ -5,7 +5,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.TreeSet;
 
-/** Железо и системные настройки производительности (ядра, приоритет, подкачка). Всё через root (su). */
+/** Hardware info and system performance tweaks (CPU cores, priority, swap/zram). All via root (su). */
 final class Perf {
     private Perf() { }
 
@@ -26,20 +26,20 @@ final class Perf {
         String describe() {
             StringBuilder b = new StringBuilder();
             List<Integer> cl = clusters();
-            if (cl.isEmpty()) b.append("Ядер: ").append(cpus);
+            if (cl.isEmpty()) b.append("Cores: ").append(cpus);
             else {
-                b.append("Ядра: ");
+                b.append("Cores: ");
                 for (int i = 0; i < cl.size(); i++) {
                     int n = 0;
                     for (int f : maxKhz) if (f == cl.get(i)) n++;
                     if (i > 0) b.append(", ");
-                    b.append(n).append(" × ").append(String.format(Locale.US, "%.2f", cl.get(i) / 1e6)).append(" ГГц");
+                    b.append(n).append(" × ").append(String.format(Locale.US, "%.2f", cl.get(i) / 1e6)).append(" GHz");
                 }
             }
-            b.append("\nОЗУ: ").append(gb(memTotalKb)).append(" ГБ, доступно ").append(gb(memAvailKb)).append(" ГБ");
-            if (swapTotalKb > 0) b.append("\nПодкачка: ").append(gb(swapTotalKb)).append(" ГБ, занято ").append(gb(swapTotalKb - swapFreeKb)).append(" ГБ");
-            else b.append("\nПодкачка: нет");
-            if (zramBytes > 0) b.append(" (zram ").append(String.format(Locale.US, "%.1f", zramBytes / 1073741824.0)).append(" ГБ)");
+            b.append("\nRAM: ").append(gb(memTotalKb)).append(" GB, available ").append(gb(memAvailKb)).append(" GB");
+            if (swapTotalKb > 0) b.append("\nSwap: ").append(gb(swapTotalKb)).append(" GB, used ").append(gb(swapTotalKb - swapFreeKb)).append(" GB");
+            else b.append("\nSwap: none");
+            if (zramBytes > 0) b.append(" (zram ").append(String.format(Locale.US, "%.1f", zramBytes / 1073741824.0)).append(" GB)");
             if (swappiness >= 0) b.append(", swappiness ").append(swappiness);
             return b.toString();
         }
@@ -84,22 +84,22 @@ final class Perf {
         return Long.parseLong(line.replaceAll("[^0-9]", ""));
     }
 
-    // ---- варианты привязки к ядрам
+    // ---- CPU affinity options
 
-    /** Ключи и подписи вариантов; ключ "all" значит «не менять». */
+    /** Keys and labels for core affinity options; key "all" means "don't change". */
     static List<String[]> coreOptions(Info in) {
         List<String[]> r = new ArrayList<String[]>();
-        r.add(new String[] {"all", "Все ядра (не менять)"});
+        r.add(new String[] {"all", "All cores (unchanged)"});
         List<Integer> cl = in.clusters();
         if (cl.size() >= 2) {
-            r.add(new String[] {"nolow", "Без самых слабых ядер"});
-            r.add(new String[] {"top", "Только самые быстрые ядра"});
+            r.add(new String[] {"nolow", "Exclude weakest cores"});
+            r.add(new String[] {"top", "Fastest cores only"});
         }
-        if (cl.size() >= 3) r.add(new String[] {"notop", "Без самого быстрого ядра (меньше нагрев)"});
+        if (cl.size() >= 3) r.add(new String[] {"notop", "Exclude fastest core (less heat)"});
         return r;
     }
 
-    /** Шестнадцатеричная маска для taskset или null, если менять не нужно. */
+    /** Hexadecimal mask for taskset, or null if no change needed. */
     static String mask(Info in, String key) {
         List<Integer> cl = in.clusters();
         if (cl.size() < 2 || key == null || key.equals("all")) return null;
@@ -114,14 +114,14 @@ final class Perf {
         return m == 0 ? null : Long.toHexString(m);
     }
 
-    // ---- приоритет
+    // ---- priority
 
-    static final String[] PRIO_LABELS = {"Обычный (не менять)", "Повышенный (−5)", "Высокий (−10)", "Низкий (+5)"};
+    static final String[] PRIO_LABELS = {"Normal (unchanged)", "Above normal (-5)", "High (-10)", "Low (+5)"};
     static final int[] PRIO_NICE = {0, -5, -10, 5};
 
     /**
-     * Скрипт для root: ждёт процесс игры и применяет маску ядер и приоритет ко всем его потокам.
-     * Потоки игры появляются не сразу, поэтому проход повторяется.
+     * Root script: waits for the game process and applies CPU affinity mask and priority to all its threads.
+     * Game threads spawn gradually, so the pass is repeated.
      */
     static String script(String pkg, String mask, int nice, int waitSec, int rounds, boolean report) {
         StringBuilder s = new StringBuilder();
@@ -131,7 +131,7 @@ final class Perf {
         s.append("r=0;while [ $r -lt ").append(rounds).append(" ];do ");
         s.append("for t in /proc/$pid/task/*;do tid=${t##*/};");
         if (mask != null) s.append("taskset -p ").append(mask).append(" $tid >/dev/null 2>&1;");
-        // renice -n в toybox относительный, поэтому считаем разницу с текущим значением потока
+        // renice -n in toybox is relative, so compute the delta from the thread's current nice value
         if (nice != 0) {
             s.append("st=$(cat /proc/$pid/task/$tid/stat 2>/dev/null);st=${st##*) };set -- $st;cur=${17};");
             s.append("[ -n \"$cur\" ]&&[ \"$cur\" -ne ").append(nice).append(" ]&&renice -n $((").append(nice).append("-cur)) -p $tid >/dev/null 2>&1;");
@@ -140,12 +140,12 @@ final class Perf {
         if (report) {
             s.append("n=0;for t in /proc/$pid/task/*;do n=$((n+1));done;");
             s.append("L=$(for t in /proc/$pid/task/*;do grep Cpus_allowed_list $t/status 2>/dev/null|cut -f2;done|sort|uniq -c|tr -s ' '|tr '\\n' ';');");
-            s.append("echo \"потоков: $n; ядра (потоков): $L приоритет: $(ps -o NI -p $pid|tail -n1|tr -d ' ')\";");
+            s.append("echo \"threads: $n; cores (threads): $L priority: $(ps -o NI -p $pid|tail -n1|tr -d ' ')\";");
         }
         return s.toString();
     }
 
-    // ---- подкачка
+    // ---- swap
 
     static String swapScript(long bytes, long origBytes) {
         return "D=/sys/block/zram0;Z=/dev/block/zram0;"

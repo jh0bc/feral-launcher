@@ -10,7 +10,7 @@ import android.os.ParcelFileDescriptor;
 import java.io.File;
 import java.io.FileNotFoundException;
 
-/** Отдаёт установщику скачанный APK обновления (один файл в кэше лаунчера). */
+/** Serves the downloaded update APK to the package installer (single file in launcher cache). */
 public final class ApkProvider extends ContentProvider {
     static File apk(android.content.Context c) { return new File(new File(c.getCacheDir(), "update"), "update.apk"); }
 

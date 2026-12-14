@@ -19,7 +19,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-/** Главный экран: выбор игры. Настройки каждой игры открываются в LauncherActivity. */
+/** Home screen: game selector. Each game's settings open in LauncherActivity or GameActivity. */
 public class HomeActivity extends Activity {
     private static final class G {
         final String id, title, pkg; final int logo, accent, card;
@@ -64,7 +64,7 @@ public class HomeActivity extends Activity {
         root.setPadding(dp(24), dp(14), dp(24), dp(14));
 
         TextView title = new TextView(this);
-        title.setText("FERAL ЛАУНЧЕР");
+        title.setText("FERAL LAUNCHER");
         title.setTextColor(Color.WHITE);
         title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 22);
         title.setTypeface(Typeface.DEFAULT_BOLD);
@@ -76,7 +76,7 @@ public class HomeActivity extends Activity {
         info.setOrientation(LinearLayout.VERTICAL);
         info.setGravity(Gravity.END);
         TextView auth = new TextView(this);
-        auth.setText("Автор: Tsifrokayf");
+        auth.setText("Author: Tsifrokayf");
         auth.setTextColor(0xFFC5CBD6);
         auth.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         auth.setGravity(Gravity.END);
@@ -92,7 +92,7 @@ public class HomeActivity extends Activity {
         } });
         info.addView(gh);
         TextView ver = new TextView(this);
-        ver.setText("Версия " + BuildConfig.VERSION_NAME);
+        ver.setText("Version " + BuildConfig.VERSION_NAME);
         ver.setTextColor(0xFF8A93A3);
         ver.setTextSize(TypedValue.COMPLEX_UNIT_SP, 11);
         ver.setGravity(Gravity.END);
@@ -100,7 +100,7 @@ public class HomeActivity extends Activity {
         top.addView(info, new LinearLayout.LayoutParams(-2, -2));
         root.addView(top, new LinearLayout.LayoutParams(-1, -2));
         TextView sub = new TextView(this);
-        sub.setText("Выберите игру: откроются её настройки графики, FPS и запуск.");
+        sub.setText("Select a game to open its graphics, FPS, and launch settings.");
         sub.setTextColor(0xFF8A93A3);
         sub.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(-1, -2);
@@ -120,7 +120,7 @@ public class HomeActivity extends Activity {
         updText.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         updBar.addView(updText, new LinearLayout.LayoutParams(0, -2, 1f));
         updBtn = new Button(this);
-        updBtn.setText("Обновить");
+        updBtn.setText("Update");
         updBtn.setAllCaps(false);
         updBtn.setTextColor(Color.WHITE);
         GradientDrawable bb = new GradientDrawable();
@@ -129,7 +129,7 @@ public class HomeActivity extends Activity {
         updBtn.setBackground(bb);
         updBtn.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { downloadUpdate(); } });
         laterBtn = new Button(this);
-        laterBtn.setText("Позже");
+        laterBtn.setText("Later");
         laterBtn.setAllCaps(false);
         laterBtn.setTextColor(Color.WHITE);
         GradientDrawable lb = new GradientDrawable();
@@ -149,7 +149,7 @@ public class HomeActivity extends Activity {
         LinearLayout.LayoutParams ubp = new LinearLayout.LayoutParams(-2, -2);
         ubp.leftMargin = dp(8);
         updBar.addView(updBtn, ubp);
-        // обёртка: строка баннера и полоса прогресса под ней
+        // wrapper: banner row and progress bar below it
         final LinearLayout updWrap = new LinearLayout(this);
         updWrap.setOrientation(LinearLayout.VERTICAL);
         updProg = new android.widget.ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
@@ -188,9 +188,9 @@ public class HomeActivity extends Activity {
                         if (rel != null && rel.apkUrl.length() > 0 && Updater.newer(rel.tag, BuildConfig.VERSION_NAME)) {
                             updRel = rel;
                             android.content.SharedPreferences sp = getSharedPreferences("home", MODE_PRIVATE);
-                            // «Позже» прячет баннер этой версии на сутки; более новая версия покажется сразу
+                            // "Later" hides this version's banner for 24 hours; a newer version appears immediately
                             if (rel.tag.equals(sp.getString("later_tag", "")) && System.currentTimeMillis() - sp.getLong("later_at", 0) < 24L * 3600 * 1000) return;
-                            updText.setText("Доступна новая версия " + rel.tag + " (у вас " + BuildConfig.VERSION_NAME + ")");
+                            updText.setText("New version " + rel.tag + " available (current: " + BuildConfig.VERSION_NAME + ")");
                             updBar.setVisibility(View.VISIBLE);
                         }
                     }
@@ -204,7 +204,7 @@ public class HomeActivity extends Activity {
         updBusy = true;
         updBtn.setEnabled(false);
         laterBtn.setEnabled(false);
-        updText.setText("Скачиваю " + updRel.tag + "…");
+        updText.setText("Downloading " + updRel.tag + "…");
         updProg.setProgress(0);
         updProg.setVisibility(View.VISIBLE);
         final String url = updRel.apkUrl;
@@ -214,7 +214,7 @@ public class HomeActivity extends Activity {
                 try {
                     Updater.download(url, ApkProvider.apk(HomeActivity.this).getParentFile(), new Updater.Progress() {
                         @Override public void onProgress(final int pct) {
-                            handler.post(new Runnable() { @Override public void run() { updText.setText("Скачиваю " + updRel.tag + "… " + pct + "%"); updProg.setProgress(pct); } });
+                            handler.post(new Runnable() { @Override public void run() { updText.setText("Downloading " + updRel.tag + "… " + pct + "%"); updProg.setProgress(pct); } });
                         }
                     });
                 } catch (Exception e) { err = e.getMessage() == null ? e.toString() : e.getMessage(); }
@@ -225,7 +225,7 @@ public class HomeActivity extends Activity {
                         updBtn.setEnabled(true);
                         laterBtn.setEnabled(true);
                         updProg.setVisibility(View.GONE);
-                        if (error != null) { updText.setText("Не удалось скачать: " + error); return; }
+                        if (error != null) { updText.setText("Download failed: " + error); return; }
                         installUpdate();
                     }
                 });
@@ -235,7 +235,7 @@ public class HomeActivity extends Activity {
 
     private void installUpdate() {
         if (!getPackageManager().canRequestPackageInstalls()) {
-            updText.setText("Разрешите установку обновлений в открывшемся окне и снова нажмите «Обновить».");
+            updText.setText("Allow installing updates in the opened settings screen, then tap \"Update\" again.");
             try {
                 startActivity(new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, android.net.Uri.parse("package:" + getPackageName())));
             } catch (Exception ignored) { }
@@ -246,13 +246,13 @@ public class HomeActivity extends Activity {
             i.setDataAndType(ApkProvider.uri(this), "application/vnd.android.package-archive");
             i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
-            updText.setText("Файл скачан, подтвердите установку в окне системы.");
+            updText.setText("File downloaded, confirm installation in the system dialog.");
         } catch (Exception e) {
-            updText.setText("Не удалось открыть установщик: " + e.getMessage());
+            updText.setText("Could not open installer: " + e.getMessage());
         }
     }
 
-    /** Мелочь, чтобы не тянуть лишние импорты. */
+    /** Small helper to avoid extra imports. */
     private static final class ViewGroupLP {
         android.widget.FrameLayout.LayoutParams fill() { return new android.widget.FrameLayout.LayoutParams(-1, -1); }
     }
@@ -314,7 +314,7 @@ public class HomeActivity extends Activity {
             c.addView(t, tp);
 
             TextView st = new TextView(this);
-            st.setText(ok ? "Открыть настройки" : "Игра не установлена");
+            st.setText(ok ? "Open settings" : "Game not installed");
             st.setTextColor(ok ? g.accent : 0xFF8A93A3);
             st.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             LinearLayout.LayoutParams stp = new LinearLayout.LayoutParams(-2, -2);
@@ -323,7 +323,7 @@ public class HomeActivity extends Activity {
 
             c.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    if (!ok) { Toast.makeText(HomeActivity.this, "Установите игру, потом откроются настройки", Toast.LENGTH_SHORT).show(); return; }
+                    if (!ok) { Toast.makeText(HomeActivity.this, "Install the game first to open its settings", Toast.LENGTH_SHORT).show(); return; }
                     boolean generic = Games.byId(g.id) != null;
                     startActivity(new Intent(HomeActivity.this, generic ? GameActivity.class : LauncherActivity.class).putExtra("game", g.id));
                 }

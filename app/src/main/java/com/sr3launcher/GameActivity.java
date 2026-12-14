@@ -25,11 +25,11 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Общий экран настроек для игр, описанных в Games: разрешение, пресеты, параметры графики. */
+/** Shared settings screen for games defined in Games: resolution, presets, graphics options. */
 public class GameActivity extends Activity {
     private static final String SHIZUKU_PKG = "moe.shizuku.privileged.api";
     private static final int[] HEIGHTS = {540, 720, 900, 1080};
-    private static final String[] PRESET_NAMES = {"Минимум", "Низкие", "Средние", "Высокие", "Ультра"};
+    private static final String[] PRESET_NAMES = {"Minimum", "Low", "Medium", "High", "Ultra"};
 
     private Games.Spec S;
     private String prefPath, bakPath, gameActivity;
@@ -40,10 +40,10 @@ public class GameActivity extends Activity {
     private android.widget.RadioGroup hudGroup;
     private static final String[] D3D = {"HKEY_CURRENT_USER", "Software", "IndirectX", "Direct3D", "Config"};
     private Spinner resSpinner;
-    private int resExtra = -1; // высота из файла, если нестандартная
+    private int resExtra = -1; // height from file if non-standard
     private final List<Spinner> spinners = new ArrayList<Spinner>();
     private final List<Games.Opt> optList = new ArrayList<Games.Opt>();
-    private final List<String> loadedExtra = new ArrayList<String>(); // нестандартное значение из файла для параметра
+    private final List<String> loadedExtra = new ArrayList<String>(); // non-standard value from file for an option
     private TextView status;
     private LinearLayout setupCard, setupBody;
     private boolean noAccessShown;
@@ -170,7 +170,7 @@ public class GameActivity extends Activity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(S.bg);
 
-        // шапка (как на экранах остальных игр)
+        // header (same layout as the other game screens)
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
         head.setGravity(Gravity.CENTER_VERTICAL);
@@ -186,18 +186,18 @@ public class GameActivity extends Activity {
         LinearLayout titles = new LinearLayout(this);
         titles.setOrientation(LinearLayout.VERTICAL);
         titles.addView(text(S.title, 22, Color.WHITE, true));
-        titles.addView(text("Лаунчер: разрешение, графика и параметры игры", 13, S.muted, false));
+        titles.addView(text("Launcher: resolution, graphics, and game options", 13, S.muted, false));
         head.addView(titles, new LinearLayout.LayoutParams(0, -2, 1f));
         LinearLayout credit = new LinearLayout(this);
         credit.setOrientation(LinearLayout.VERTICAL);
         credit.setGravity(Gravity.END);
-        credit.addView(text("Автор: Tsifrokayf", 13, S.text, false));
+        credit.addView(text("Author: Tsifrokayf", 13, S.text, false));
         TextView gh = text("github.com/Tsifrokayf", 13, S.accent, true);
         gh.setPaintFlags(gh.getPaintFlags() | android.graphics.Paint.UNDERLINE_TEXT_FLAG);
         gh.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/Tsifrokayf"))); }
-                catch (Exception e) { say("Не удалось открыть ссылку"); }
+                catch (Exception e) { say("Could not open link"); }
             }
         });
         credit.addView(gh);
@@ -225,17 +225,17 @@ public class GameActivity extends Activity {
         sv.addView(cols, new ViewGroup.LayoutParams(-1, -2));
         root.addView(sv, new LinearLayout.LayoutParams(-1, 0, 1f));
 
-        setupCard = card(left, "Первичная настройка");
+        setupCard = card(left, "Initial setup");
         setupBody = setupCard;
         setupCard.setVisibility(View.GONE);
 
         hw = Hw.detect(this);
-        LinearLayout ca = card(left, "Подбор под ваше железо");
+        LinearLayout ca = card(left, "Auto-tune for your hardware");
         ca.addView(text(hw.describe(), 12, S.muted, false));
         LinearLayout autoRow = new LinearLayout(this);
         autoRow.setOrientation(LinearLayout.HORIZONTAL);
-        Button a60 = button("Авто · 60 FPS", false);
-        Button a30 = button("Авто · 30 FPS", false);
+        Button a60 = button("Auto · 60 FPS", false);
+        Button a30 = button("Auto · 30 FPS", false);
         LinearLayout.LayoutParams ap = new LinearLayout.LayoutParams(0, -2, 1f);
         ap.topMargin = dp(8);
         ap.rightMargin = dp(6);
@@ -244,12 +244,12 @@ public class GameActivity extends Activity {
         ap2.topMargin = dp(8);
         autoRow.addView(a30, ap2);
         ca.addView(autoRow);
-        ca.addView(text("Стартовые значения по классу GPU. Это не замер: проверьте в игре со счётчиком FPS и поправьте вручную.", 11, S.muted, false));
+        ca.addView(text("Starting values based on GPU tier. Not a benchmark: test in-game with the FPS counter and adjust manually.", 11, S.muted, false));
         a60.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { applyAuto(60); } });
         a30.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { applyAuto(30); } });
 
-        LinearLayout pc = card(left, "Пресеты графики");
-        pc.addView(text("Выставляют разрешение и параметры графики. Лимит FPS не меняют.", 11, S.muted, false));
+        LinearLayout pc = card(left, "Graphics presets");
+        pc.addView(text("Sets resolution and graphics options. Does not change the FPS limit.", 11, S.muted, false));
         LinearLayout pr = new LinearLayout(this);
         pr.setOrientation(LinearLayout.HORIZONTAL);
         for (int i = 0; i < PRESET_NAMES.length; i++) {
@@ -266,16 +266,16 @@ public class GameActivity extends Activity {
         prp.topMargin = dp(8);
         pc.addView(pr, prp);
 
-        LinearLayout c = card(left, "Разрешение рендера");
-        resSpinner = row(c, "Высота рендера", "Меньше: больше FPS, но мягче картинка");
+        LinearLayout c = card(left, "Render resolution");
+        resSpinner = row(c, "Render height", "Lower: higher FPS, softer image");
         resSpinner.getLayoutParams().width = dp(250);
         fill(resSpinner, resLabels(-1), 1);
-        c.addView(text("Чем ниже разрешение, тем выше FPS и холоднее телефон.", 11, S.muted, false));
+        c.addView(text("Lower resolution gives higher FPS and keeps the phone cooler.", 11, S.muted, false));
 
-        LinearLayout ch = card(left, "Счётчик FPS в игре");
+        LinearLayout ch = card(left, "In-game FPS counter");
         hudGroup = new android.widget.RadioGroup(this);
         hudGroup.setOrientation(android.widget.RadioGroup.HORIZONTAL);
-        String[] hl = {"Выключен", "Компактный", "Полный"};
+        String[] hl = {"Off", "Compact", "Full"};
         for (int i = 0; i < hl.length; i++) {
             android.widget.RadioButton rb = new android.widget.RadioButton(this);
             rb.setText(hl[i]);
@@ -288,7 +288,7 @@ public class GameActivity extends Activity {
         }
         hudGroup.check(200);
         ch.addView(hudGroup);
-        ch.addView(text("Встроенная статистика движка: FPS, время кадра, нагрузка. Отдельного лимита это не меняет.", 11, S.muted, false));
+        ch.addView(text("Built-in engine stats: FPS, frame time, load. Does not change the FPS limit.", 11, S.muted, false));
 
         for (Games.Group g : S.groups) {
             LinearLayout gc = card(right, g.title);
@@ -309,16 +309,16 @@ public class GameActivity extends Activity {
             right.addView(n, np);
         }
 
-        // нижняя панель
+        // bottom bar
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
         bar.setPadding(dp(24), dp(10), dp(24), dp(12));
         status = text("", 12, S.muted, false);
         bar.addView(status, new LinearLayout.LayoutParams(0, -2, 1f));
-        Button reset = button("Вернуть исходные", false);
-        Button save = button("Сохранить", false);
-        Button play = button("▶  ИГРАТЬ", true);
+        Button reset = button("Restore defaults", false);
+        Button save = button("Save", false);
+        Button play = button("▶  PLAY", true);
         LinearLayout.LayoutParams bp = new LinearLayout.LayoutParams(-2, -2);
         bp.leftMargin = dp(10);
         bar.addView(reset, bp);
@@ -334,17 +334,17 @@ public class GameActivity extends Activity {
 
     private void say(String s) {
         status.setText(s);
-        status.setTextColor(s != null && s.startsWith("Нет доступа") ? 0xFFFF3B4E : S.muted);
+        status.setTextColor(s != null && s.startsWith("No access") ? 0xFFFF3B4E : S.muted);
     }
 
-    // ---------------------------------------------------------------- доступ к файлам
+    // ---------------------------------------------------------------- file access
 
     private boolean pkgInstalled(String p) {
         try { getPackageManager().getPackageInfo(p, 0); return true; } catch (Exception e) { return false; }
     }
 
     private void open(Intent i) {
-        try { startActivity(i); } catch (Exception e) { say("Не удалось открыть: " + e.getMessage()); }
+        try { startActivity(i); } catch (Exception e) { say("Could not open: " + e.getMessage()); }
     }
 
     private interface Act { void go(); }
@@ -381,22 +381,22 @@ public class GameActivity extends Activity {
         if (!perm && !Fs.rootChecking()) showAccessBanner();
         final boolean shInst = pkgInstalled(SHIZUKU_PKG);
         if (Fs.rootOk()) {
-            step("Root-доступ получен", null, true, null, null);
+            step("Root access granted", null, true, null, null);
         } else {
-            step("Root", Fs.rootChecking() ? "Проверяю root…" : "Выдайте root лаунчеру в Magisk/KernelSU и нажмите «Проверить»",
-                false, "Проверить", new Act() { public void go() { Fs.retryRoot(); refreshSetup(); } });
-            step("Shizuku запущен", shInst ? "Запустите Shizuku и выдайте доступ лаунчеру" : "Установите Shizuku (Google Play или GitHub)",
-                Fs.running(), shInst ? "Открыть" : "Скачать", new Act() { public void go() {
+            step("Root", Fs.rootChecking() ? "Checking root…" : "Grant root to the launcher in Magisk/KernelSU and tap \"Check\"",
+                false, "Check", new Act() { public void go() { Fs.retryRoot(); refreshSetup(); } });
+            step("Shizuku is running", shInst ? "Start Shizuku and grant access to the launcher" : "Install Shizuku (Google Play or GitHub)",
+                Fs.running(), shInst ? "Open" : "Download", new Act() { public void go() {
                     Intent i = getPackageManager().getLaunchIntentForPackage(SHIZUKU_PKG);
                     if (i != null) open(i);
                     else open(new Intent(Intent.ACTION_VIEW, android.net.Uri.parse("https://github.com/RikkaApps/Shizuku/releases")));
                 } });
-            step("Доступ лаунчеру выдан", Fs.running() ? "Нажмите «Разрешить» в окне Shizuku" : "Сначала запустите Shizuku", perm,
-                Fs.running() ? "Запросить" : null, new Act() { public void go() { Fs.requestAccess(); refreshSetup(); } });
+            step("Launcher access granted", Fs.running() ? "Tap \"Allow\" in the Shizuku dialog" : "Start Shizuku first", perm,
+                Fs.running() ? "Request" : null, new Act() { public void go() { Fs.requestAccess(); refreshSetup(); } });
         }
-        step("Игра установлена", "Установите " + S.name, inst, null, null);
-        step("Файл настроек игры создан", "Запустите игру один раз до главного меню и закройте её", prefs,
-            inst && perm ? "Запустить игру" : null, new Act() { public void go() {
+        step("Game is installed", "Install " + S.name, inst, null, null);
+        step("Game config file created", "Launch the game once until the main menu and close it", prefs,
+            inst && perm ? "Launch game" : null, new Act() { public void go() {
                 Intent i = new Intent(Intent.ACTION_MAIN);
                 i.addCategory(Intent.CATEGORY_LAUNCHER);
                 i.setClassName(S.pkg, gameActivity);
@@ -409,14 +409,14 @@ public class GameActivity extends Activity {
         if (noAccessShown || isFinishing()) return;
         noAccessShown = true;
         new AlertDialog.Builder(this)
-            .setTitle("Нет доступа к файлам игры")
-            .setMessage("Лаунчер правит файл настроек игры, а Android не даёт обычным приложениям писать в папку другого приложения. Нужен root (Magisk/KernelSU/APatch) или Shizuku: запустите Shizuku через беспроводную отладку и нажмите «Разрешить» в его окне. Можно выдать доступ с компьютера: adb shell pm grant "
+            .setTitle("No access to game files")
+            .setMessage("The launcher edits the game's preferences file, and Android does not allow regular apps to write into another app's folder. You need root (Magisk/KernelSU/APatch) or Shizuku: start Shizuku via Wireless debugging and tap \"Allow\" in its dialog. You can also grant access from a computer: adb shell pm grant "
                 + getPackageName() + " moe.shizuku.manager.permission.API_V23")
-            .setPositiveButton("Понятно", null)
+            .setPositiveButton("Got it", null)
             .show();
     }
 
-    // ---------------------------------------------------------------- чтение и запись
+    // ---------------------------------------------------------------- read and write
 
     private String readXml() {
         try {
@@ -443,8 +443,8 @@ public class GameActivity extends Activity {
     private List<String> resLabels(int extra) {
         List<String> rl = new ArrayList<String>();
         for (int h : HEIGHTS) rl.add(h + "p   " + widthFor(h) + "×" + h);
-        rl.add("Нативное   " + nativeW + "×" + nativeH);
-        if (extra > 0) rl.add("Текущее   " + widthFor(extra) + "×" + extra);
+        rl.add("Native   " + nativeW + "×" + nativeH);
+        if (extra > 0) rl.add("Current   " + widthFor(extra) + "×" + extra);
         return rl;
     }
 
@@ -471,7 +471,7 @@ public class GameActivity extends Activity {
             if (cur != null) {
                 int idx = -1;
                 for (int k = 0; k < o.values.length; k++) if (o.values[k].equalsIgnoreCase(cur)) { idx = k; break; }
-                if (idx < 0) { labels.add(cur + " (из файла)"); loadedExtra.set(i, cur); idx = labels.size() - 1; }
+                if (idx < 0) { labels.add(cur + " (from file)"); loadedExtra.set(i, cur); idx = labels.size() - 1; }
                 sel = idx;
             }
             fill(spinners.get(i), labels, sel);
@@ -510,10 +510,10 @@ public class GameActivity extends Activity {
         int ri = h == nativeH ? HEIGHTS.length : -1;
         for (int k = 0; k < HEIGHTS.length; k++) if (HEIGHTS[k] == h) ri = k;
         if (ri >= 0) resSpinner.setSelection(ri);
-        say("Пресет «" + PRESET_NAMES[lvl] + "» выбран. Нажмите «Сохранить» или «Играть».");
+        say("Preset \"" + PRESET_NAMES[lvl] + "\" selected. Tap \"Save\" or \"Play\".");
     }
 
-    // по классу GPU (0 флагман … 3 слабый): уровень пресета и высота рендера
+    // by GPU tier (0 flagship .. 3 low-end): preset level and render height
     private static final int[] AUTO60_LVL = {2, 1, 1, 0};
     private static final int[] AUTO60_RES = {1080, 900, 720, 540};
     private static final int[] AUTO30_LVL = {3, 3, 2, 1};
@@ -527,17 +527,17 @@ public class GameActivity extends Activity {
         for (int k = 0; k < HEIGHTS.length; k++) if (HEIGHTS[k] == h) resSpinner.setSelection(k);
         for (int i = 0; i < optList.size(); i++) {
             Games.Opt o = optList.get(i);
-            if (!"Лимит FPS".equals(o.title)) continue;
+            if (!"FPS limit".equals(o.title)) continue;
             for (int k = 0; k < o.values.length; k++) if (o.values[k].equals(String.valueOf(fps))) spinners.get(i).setSelection(k);
         }
-        say("Подобрано для " + (fps == 60 ? "60 FPS (упор на плавность)" : "30 FPS (упор на качество)") + " (класс: " + hw.tierName
-            + "). Нажмите «Сохранить» или «Играть».");
+        say("Auto-tuned for " + (fps == 60 ? "60 FPS (smoothness priority)" : "30 FPS (quality priority)") + " (tier: " + hw.tierName
+            + "). Tap \"Save\" or \"Play\".");
     }
 
     private boolean write(boolean quiet) {
-        if (!Fs.ready()) { say("Нет доступа к файлам игры: выдайте root или Shizuku."); return false; }
+        if (!Fs.ready()) { say("No access to game files: grant root or Shizuku."); return false; }
         byte[] orig = Fs.read(prefPath);
-        if (orig == null) { say("Файл настроек не найден. Запустите игру один раз до главного меню."); return false; }
+        if (orig == null) { say("Config file not found. Launch the game once until the main menu."); return false; }
         try {
             if (!Fs.exists(bakPath)) Fs.write(bakPath, orig);
             String xml = new String(orig, "UTF-8");
@@ -568,11 +568,11 @@ public class GameActivity extends Activity {
             for (String[] f : S.force) {
                 if (PrefsEditor.getInKey(xml, f[0], S.setup) != null) xml = PrefsEditor.setInKey(xml, f[0], "string", f[1], S.setup);
             }
-            if (!Fs.write(prefPath, xml.getBytes("UTF-8"))) { say("Не удалось записать файл настроек."); return false; }
-            if (!quiet) say("Сохранено. Запустите игру: настройки применятся при старте.");
+            if (!Fs.write(prefPath, xml.getBytes("UTF-8"))) { say("Failed to write config file."); return false; }
+            if (!quiet) say("Saved. Launch the game: settings will apply on startup.");
             return true;
         } catch (Exception e) {
-            say("Ошибка: " + e.getMessage());
+            say("Error: " + e.getMessage());
             return false;
         }
     }
@@ -580,16 +580,16 @@ public class GameActivity extends Activity {
     private void save() { write(false); }
 
     private void restore() {
-        if (!Fs.exists(bakPath)) { say("Исходной копии пока нет: она создаётся при первом сохранении."); return; }
+        if (!Fs.exists(bakPath)) { say("No backup yet: it is created on the first save."); return; }
         byte[] d = Fs.read(bakPath);
-        if (d != null && Fs.write(prefPath, d)) { load(); say("Исходные настройки возвращены."); }
-        else say("Не удалось вернуть исходные настройки.");
+        if (d != null && Fs.write(prefPath, d)) { load(); say("Original settings restored."); }
+        else say("Failed to restore original settings.");
     }
 
     private void play() {
         if (Fs.exists(prefPath) && !write(true)) return;
         Fs.sh("am force-stop " + S.pkg);
-        say("Запуск игры…");
+        say("Launching game…");
         handler.postDelayed(new Runnable() {
             @Override public void run() {
                 if (Fs.ready()) {
@@ -600,7 +600,7 @@ public class GameActivity extends Activity {
                                 : Fs.sh("am start -n " + S.pkg + "/" + gameActivity);
                             handler.post(new Runnable() { @Override public void run() {
                                 if (rc == 0) finishAndRemoveTask();
-                                else say("Не удалось запустить игру: " + (out == null ? "код " + rc : out.trim()));
+                                else say("Failed to launch game: " + (out == null ? "code " + rc : out.trim()));
                             } });
                         }
                     }, "play").start();
@@ -613,7 +613,7 @@ public class GameActivity extends Activity {
                     i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
                     startActivity(i);
                     finishAndRemoveTask();
-                } catch (Exception e) { say("Не удалось запустить игру: " + e.getMessage()); }
+                } catch (Exception e) { say("Failed to launch game: " + e.getMessage()); }
             }
         }, 700);
     }
